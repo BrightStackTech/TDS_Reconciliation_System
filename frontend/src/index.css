@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* Design tokens (light). Each one becomes a Tailwind utility, e.g.    */
+/* bg-surface, text-fg-2, border-line, bg-match-bg, text-match ...     */
+/* The .dark block below overrides the same variables.                 */
+/* ------------------------------------------------------------------ */
+@theme static {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --text-2xs: 11px;
+  --text-2xs--line-height: 1.35;
+  --text-3xs: 10px;
+  --text-3xs--line-height: 1.3;
+
+  /* surfaces */
+  --color-app: #f4f5f8;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f5f8;
+  --color-hover: #f9fafb;
+  --color-track: #eef0f4;
+  --color-line: #e4e7ec;
+  --color-overlay: rgb(16 24 40 / 0.55);
+  --color-scrollbar: #d0d5dd;
+
+  /* text */
+  --color-fg: #101828;
+  --color-fg-2: #667085;
+  --color-fg-3: #98a2b3;
+
+  /* brand */
+  --color-gold: #b8862f;
+  --color-gold-soft: #efdcb0;
+  --color-gold-solid: #b8862f;
+  --color-ink: #12172b;
+  --color-ink-fg: #ffffff;
+
+  /* sidebar (follows active theme) */
+  --color-sidebar: #ffffff;
+  --color-sidebar-active: #f4f5f8;
+  --color-sidebar-active-fg: #101828;
+  --color-sidebar-line: #e4e7ec;
+  --color-sidebar-fg: #475467;
+  --color-sidebar-muted: #667085;
+
+  /* data sources */
+  --color-tally: #3538cd;
+  --color-as26: #b8862f;
+  --color-saarthi: #0e7490;
+
+  /* status tones: text / bg / line (border) / solid (button fill) */
+  --color-match: #067647;
+  --color-match-bg: #ecfdf3;
+  --color-match-line: #abefc6;
+  --color-match-solid: #079455;
+
+  --color-less: #b42318;
+  --color-less-bg: #fef3f2;
+  --color-less-line: #fecdca;
+  --color-less-solid: #d92d20;
+
+  --color-excess: #b54708;
+  --color-excess-bg: #fffaeb;
+  --color-excess-line: #fedf89;
+  --color-excess-solid: #dc6803;
+
+  --color-missing: #475467;
+  --color-missing-bg: #f2f4f7;
+  --color-missing-line: #d0d5dd;
+  --color-missing-solid: #475467;
+
+  --color-pending: #854d0e;
+  --color-pending-bg: #fef9c3;
+  --color-pending-line: #fde68a;
+  --color-pending-solid: #ca8504;
+
+  --color-resolved: #3538cd;
+  --color-resolved-bg: #eef4ff;
+  --color-resolved-line: #c7d7fe;
+  --color-resolved-solid: #444ce7;
+}
+
+.dark {
+  --color-app: #0b0f19;
+  --color-surface: #121826;
+  --color-surface-2: #1a2133;
+  --color-hover: #182032;
+  --color-track: #252d3f;
+  --color-line: #252d3f;
+  --color-overlay: rgb(0 0 0 / 0.65);
+  --color-scrollbar: #343d52;
+
+  --color-fg: #f2f4f7;
+  --color-fg-2: #a4acbc;
+  --color-fg-3: #6b7385;
+
+  --color-gold: #e0b25a;
+  --color-gold-soft: #3a2e17;
+  --color-gold-solid: #b8862f;
+  --color-ink: #e4e7ec;
+  --color-ink-fg: #0b0f19;
+
+  --color-sidebar: #0a0e1a;
+  --color-sidebar-active: #182036;
+  --color-sidebar-active-fg: #ffffff;
+  --color-sidebar-line: rgb(255 255 255 / 0.08);
+  --color-sidebar-fg: #aeb6c6;
+  --color-sidebar-muted: #8994a8;
+
+  --color-tally: #8098f9;
+  --color-as26: #e0b25a;
+  --color-saarthi: #22b8cf;
+
+  --color-match: #47cd89;
+  --color-match-bg: #0b2a1c;
+  --color-match-line: #14532d;
+
+  --color-less: #f97066;
+  --color-less-bg: #2d1414;
+  --color-less-line: #7a271a;
+
+  --color-excess: #fdb022;
+  --color-excess-bg: #2b1e0a;
+  --color-excess-line: #7a4a0b;
+
+  --color-missing: #98a2b3;
+  --color-missing-bg: #1d2433;
+  --color-missing-line: #344054;
+
+  --color-pending: #facc15;
+  --color-pending-bg: #2a2408;
+  --color-pending-line: #6b5a0b;
+
+  --color-resolved: #8098f9;
+  --color-resolved-bg: #161d3a;
+  --color-resolved-line: #2d3a7a;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-app font-sans text-fg antialiased;
+  }
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+  /* native form controls follow the theme */
+  input,
+  select,
+  textarea {
+    @apply bg-surface text-fg;
+  }
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    @apply cursor-not-allowed bg-surface-2 text-fg-3;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Smooth colour transition when switching themes (skipped for reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease,
+      fill 200ms ease !important;
+  }
+}

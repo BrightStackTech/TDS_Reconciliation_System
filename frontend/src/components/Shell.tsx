@@ -21,6 +21,7 @@ import type { GoTo, PageKey, UserRole } from '@/types';
 import { COLORS, FYS_DESC, USER_ROLES } from '@/lib/constants';
 import { cn } from '@/lib/format';
 import { useTheme } from '@/lib/theme';
+import { BRAND_NAME, BRAND_TAGLINE, BrandLogo } from './BrandLogo';
 import { Select } from './ui';
 
 export interface NavBadges {
@@ -68,12 +69,14 @@ export function Sidebar({
   badges,
   mobileOpen,
   onCloseMobile,
+  onGoHome,
 }: {
   page: PageKey;
   goTo: GoTo;
   badges: NavBadges;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  onGoHome?: () => void;
 }) {
   useEffect(() => {
     if (!mobileOpen) return;
@@ -92,17 +95,23 @@ export function Sidebar({
   const navContent = (
     <div className="w-64 h-full flex flex-col bg-sidebar text-sidebar-fg border-r border-sidebar-line">
       <div className="px-5 py-5 flex items-center justify-between gap-2.5 border-b border-sidebar-line">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-lg font-display shrink-0 bg-gold-solid text-[#1B1300]">
-            T
-          </div>
+        <button
+          type="button"
+          onClick={() => {
+            onCloseMobile();
+            onGoHome?.();
+          }}
+          className="flex items-center gap-2.5 min-w-0 text-left hover:opacity-85 transition"
+          title="Back to Landing Page"
+        >
+          <BrandLogo size={36} />
           <div className="min-w-0">
             <div className="text-sm font-bold text-sidebar-active-fg font-display leading-tight truncate">
-              TDS Reconcile
+              {BRAND_NAME}
             </div>
-            <div className="text-2xs text-sidebar-muted">3-Source Engine</div>
+            <div className="text-2xs text-sidebar-muted truncate">{BRAND_TAGLINE}</div>
           </div>
-        </div>
+        </button>
         <button
           type="button"
           onClick={onCloseMobile}
@@ -199,18 +208,18 @@ export function Header({
   return (
     <header className="bg-surface border-b border-line sticky top-0 z-40">
       {/* Main navbar */}
-      <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 py-3.5 lg:py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="lg:hidden p-2 -ml-1 rounded-lg border border-line text-fg hover:bg-hover transition shrink-0"
+            className="lg:hidden p-2.5 -ml-1 rounded-lg border border-line text-fg hover:bg-hover transition shrink-0"
             aria-label="Open navigation"
           >
-            <Menu size={18} />
+            <Menu size={20} />
           </button>
           <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-bold font-display truncate text-fg">{title}</h1>
+            <h1 className="text-lg font-bold font-display truncate text-fg">{title}</h1>
             <div className="text-xs truncate text-fg-2 hidden sm:block">{sub}</div>
           </div>
         </div>
@@ -246,20 +255,24 @@ export function Header({
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex items-center justify-center p-2 rounded-lg border border-line bg-surface text-fg hover:bg-hover transition shrink-0"
+            className="inline-flex items-center justify-center p-2.5 lg:p-2 rounded-lg border border-line bg-surface text-fg hover:bg-hover transition shrink-0"
             title={resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label={resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            {resolved === 'dark' ? <Sun size={16} className="text-gold" /> : <Moon size={16} className="text-fg-2" />}
+            {resolved === 'dark' ? (
+              <Sun size={18} className="lg:w-4 lg:h-4 text-gold" />
+            ) : (
+              <Moon size={18} className="lg:w-4 lg:h-4 text-fg-2" />
+            )}
           </button>
         </div>
       </div>
 
       {/* Secondary navbar for mobile & tablet screens */}
-      <div className="lg:hidden px-4 sm:px-6 py-2 border-t border-line bg-surface-2/60 grid grid-cols-2 gap-2">
+      <div className="lg:hidden px-4 sm:px-6 py-2.5 border-t border-line bg-surface-2/60 grid grid-cols-2 gap-2.5">
         <Select
           ariaLabel="Financial Year"
-          size="sm"
+          size="md"
           align="left"
           fullWidth
           value={globalFY}
@@ -268,7 +281,7 @@ export function Header({
         />
         <Select
           ariaLabel="User Role"
-          size="sm"
+          size="md"
           align="right"
           fullWidth
           value={role}

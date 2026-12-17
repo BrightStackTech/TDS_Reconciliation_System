@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ChangeEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type MouseEvent } from 'react';
 import { Info } from 'lucide-react';
 import Papa from 'papaparse';
 import type {
@@ -36,6 +36,7 @@ import { seedData, seedImportHistory } from '@/lib/seed';
 import { AddFollowupModal } from '@/components/AddFollowupModal';
 import { CleanDataModal } from '@/components/CleanDataModal';
 import { CompanyDrilldown } from '@/components/CompanyDrilldown';
+import { Footer } from '@/components/Footer';
 import { ResolveModal } from '@/components/ResolveModal';
 import { Header, Sidebar, type NavBadges } from '@/components/Shell';
 import { CoveragePopover, Toasts } from '@/components/ui';
@@ -44,15 +45,55 @@ import { DashboardPage } from '@/pages/DashboardPage';
 import { FollowupsPage } from '@/pages/FollowupsPage';
 import { ImportHistoryPage } from '@/pages/ImportHistoryPage';
 import { ImportPage } from '@/pages/ImportPage';
+import { LandingPage } from '@/pages/LandingPage';
 import { MatchingPage } from '@/pages/MatchingPage';
 import { ReconciliationPage } from '@/pages/ReconciliationPage';
 import { ReportsPage } from '@/pages/ReportsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { ShortLessPage } from '@/pages/ShortLessPage';
 
+const VALID_PAGES: readonly PageKey[] = [
+  'dashboard',
+  'import',
+  'matching',
+  'reconciliation',
+  'shortless',
+  'followups',
+  'reports',
+  'importhistory',
+  'audit',
+  'settings',
+];
+
+function parseRoute(pathname: string): { showLanding: boolean; page: PageKey } {
+  const clean = pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (!clean) return { showLanding: true, page: 'dashboard' };
+  const match = VALID_PAGES.find((p) => p === clean);
+  if (match) return { showLanding: false, page: match };
+  return { showLanding: true, page: 'dashboard' };
+}
+
 export default function App() {
   const seeded = useMemo(() => seedData(), []);
-  const [page, setPage] = useState<PageKey>('dashboard');
+  const initialRoute = useMemo(() => parseRoute(window.location.pathname), []);
+  const [showLanding, setShowLanding] = useState(initialRoute.showLanding);
+  const [page, setPage] = useState<PageKey>(initialRoute.page);
+
+  const pushPath = useCallback((path: string) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseRoute(window.location.pathname);
+      setShowLanding(next.showLanding);
+      setPage(next.page);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [role, setRole] = useState<UserRole>('Accounts Manager');
   const [globalFY, setGlobalFY] = useState('All');
@@ -151,15 +192,26 @@ export default function App() {
   );
 
   /* navigation */
-  const goTo = useCallback((p: PageKey, filterPatch?: Partial<ReconFilter>) => {
-    setPage(p);
-    if (filterPatch) {
-      setReconFilter((f) => ({ ...f, status: 'All', coverage: 'all', search: '', ...filterPatch }));
-    }
-    if (p !== 'reconciliation' && filterPatch && (filterPatch.coverage || filterPatch.status)) {
-      setPage('reconciliation');
-    }
-  }, []);
+  const goTo = useCallback(
+    (p: PageKey, filterPatch?: Partial<ReconFilter>) => {
+      let target: PageKey = p;
+      if (filterPatch) {
+        setReconFilter((f) => ({ ...f, status: 'All', coverage: 'all', search: '', ...filterPatch }));
+        if (p !== 'reconciliation' && (filterPatch.coverage || filterPatch.status)) {
+          target = 'reconciliation';
+        }
+      }
+      setShowLanding(false);
+      setPage(target);
+      pushPath(`/${target}`);
+    },
+    [pushPath],
+  );
+
+  const goHome = useCallback(() => {
+    setShowLanding(true);
+    pushPath('/');
+  }, [pushPath]);
 
   /* import */
   const onLoadSource = useCallback(
@@ -402,6 +454,17 @@ export default function App() {
     setCoveragePopover({ company, x: e.clientX, y: e.clientY });
   }, []);
 
+  if (showLanding) {
+    return (
+      <LandingPage
+        onEnter={(target = 'dashboard') => {
+          goTo(target);
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex bg-app text-fg font-sans">
       <Sidebar
@@ -410,6 +473,7 @@ export default function App() {
         badges={badges}
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
+        onGoHome={goHome}
       />
       <div className="flex-1 min-w-0 flex flex-col">
         <Header
@@ -498,6 +562,7 @@ export default function App() {
             <SettingsPage settings={settings} setSettings={setSettings} canAct={canAct} />
           )}
         </main>
+        <Footer compact />
       </div>
 
       {selectedCompany && (

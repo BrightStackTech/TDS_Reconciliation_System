@@ -18,6 +18,7 @@ import { COLORS } from '@/lib/constants';
 import { filterByFY } from '@/lib/engine';
 import { fmtINR, truncate } from '@/lib/format';
 import { ChartCard, MiniStat, SummaryCard } from '@/components/ui';
+import { PageReveal, RevealItem } from '@/components/Motion';
 
 const tooltipStyle = {
   contentStyle: {
@@ -123,8 +124,8 @@ export function DashboardPage({
   const sourceFills = [COLORS.tally, COLORS.as26, COLORS.saarthi];
 
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <PageReveal className="space-y-5">
+      <RevealItem className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <SummaryCard
           label="Total TDS — Tally"
           value={fmtINR(t.tally)}
@@ -153,9 +154,9 @@ export function DashboardPage({
           accent={COLORS.less.text}
           sub="Aggregate gap to investigate"
         />
-      </div>
+      </RevealItem>
 
-      <div>
+      <RevealItem>
         <div className="text-xs font-semibold uppercase tracking-wide mb-2 text-fg-2">Source Coverage</div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <MiniStat label="3 of 3 Match" value={t.c3} accent={COLORS.match.text} onClick={() => goTo('reconciliation', { coverage: '3of3' })} />
@@ -163,9 +164,9 @@ export function DashboardPage({
           <MiniStat label="1 of 3 Match" value={t.c1} accent={COLORS.less.text} onClick={() => goTo('reconciliation', { coverage: '1of3' })} />
           <MiniStat label="No Match" value={t.c0} accent={COLORS.missing.text} onClick={() => goTo('reconciliation', { coverage: 'none' })} />
         </div>
-      </div>
+      </RevealItem>
 
-      <div>
+      <RevealItem>
         <div className="text-xs font-semibold uppercase tracking-wide mb-2 text-fg-2">
           Financial Reconciliation Status
         </div>
@@ -177,9 +178,9 @@ export function DashboardPage({
           <MiniStat label="Pending Review" value={t.pending} accent={COLORS.pending.text} onClick={() => goTo('reconciliation', { status: 'PENDING REVIEW' })} />
           <MiniStat label="Resolved" value={t.resolved} accent={COLORS.resolved.text} onClick={() => goTo('reconciliation', { status: 'RESOLVED' })} />
         </div>
-      </div>
+      </RevealItem>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <RevealItem className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <ChartCard title="TDS by Source">
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={sourceData}>
@@ -269,7 +270,7 @@ export function DashboardPage({
             </PieChart>
           </ResponsiveContainer>
         </ChartCard>
-      </div>
-    </div>
+      </RevealItem>
+    </PageReveal>
   );
 }

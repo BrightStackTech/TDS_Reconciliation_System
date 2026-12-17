@@ -4,6 +4,7 @@ import type { Company, MatchEntity, PendingMatch, SaarthiRecord } from '@/types'
 import { alpha, COLORS } from '@/lib/constants';
 import { cn, fmtINR } from '@/lib/format';
 import { ConfidenceBar, inputCls, Pagination, Td, Th } from '@/components/ui';
+import { PageReveal, RevealItem } from '@/components/Motion';
 
 function MatchCompare({ e }: { e: MatchEntity }) {
   const row = (label: string, t: string, a: string, s: string) => (
@@ -182,8 +183,8 @@ export function MatchingPage({
   const pageRows = filtered.slice((page - 1) * PAGE, page * PAGE);
 
   return (
-    <div className="space-y-5">
-      <div className="bg-surface rounded-xl border border-line p-4 sm:p-5">
+    <PageReveal className="space-y-5">
+      <RevealItem className="bg-surface rounded-xl border border-line p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-1">
           <AlertTriangle size={16} style={{ color: COLORS.pending.text }} />
           <span className="text-sm font-semibold font-display text-fg">
@@ -330,10 +331,10 @@ export function MatchingPage({
             ))}
           </div>
         )}
-      </div>
+      </RevealItem>
 
       {pendingMatches.length > 0 && (
-        <div className="bg-surface rounded-xl border border-line p-4 sm:p-5">
+        <RevealItem className="bg-surface rounded-xl border border-line p-4 sm:p-5">
           <div className="text-sm font-semibold mb-1 font-display text-fg">
             New Records From CSV Upload ({pendingMatches.length})
           </div>
@@ -390,10 +391,10 @@ export function MatchingPage({
               </div>
             ))}
           </div>
-        </div>
+        </RevealItem>
       )}
 
-      <div className="bg-surface rounded-xl border border-line p-4 sm:p-5">
+      <RevealItem className="bg-surface rounded-xl border border-line p-4 sm:p-5">
         <div className="text-sm font-semibold font-display text-fg mb-1">All Companies — Data Cleaning</div>
         <div className="text-xs mb-3 text-fg-2">
           Every entity, showing the raw imported name versus the standardized name the cleaning engine produced. Edit any identity field manually.
@@ -479,7 +480,7 @@ export function MatchingPage({
           </span>
           <Pagination page={page} pageCount={pageCount} total={filtered.length} onPage={setPage} />
         </div>
-      </div>
-    </div>
+      </RevealItem>
+    </PageReveal>
   );
 }

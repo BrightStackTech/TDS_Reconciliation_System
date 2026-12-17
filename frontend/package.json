@@ -14,6 +14,7 @@
     "electron-to-chromium": "1.5.509"
   },
   "dependencies": {
+    "framer-motion": "^15.0.3",
     "lucide-react": "^1.93.0",
     "papaparse": "^5.7.2",
     "react": "^19.3.1",

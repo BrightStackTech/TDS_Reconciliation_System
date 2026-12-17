@@ -14,6 +14,7 @@ import {
   Td,
   Th,
 } from '@/components/ui';
+import { PageReveal, RevealItem } from '@/components/Motion';
 
 const STATUS_OPTIONS: ('All' | DispStatus)[] = [
   'All',
@@ -75,8 +76,8 @@ export function ReconciliationPage({
   const pageRows = rows.slice((page - 1) * PAGE, page * PAGE);
 
   return (
-    <div className="space-y-4">
-      <div className="bg-surface rounded-xl border border-line p-3 sm:p-4 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+    <PageReveal className="space-y-4">
+      <RevealItem className="bg-surface rounded-xl border border-line p-3 sm:p-4 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-3" />
           <input
@@ -116,9 +117,9 @@ export function ReconciliationPage({
           className="w-full sm:w-auto"
           buttonClassName="w-full sm:w-auto"
         />
-      </div>
+      </RevealItem>
 
-      <div className="bg-surface rounded-xl border border-line overflow-hidden">
+      <RevealItem className="bg-surface rounded-xl border border-line overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -215,7 +216,7 @@ export function ReconciliationPage({
           </span>
           <Pagination page={page} pageCount={pageCount} total={rows.length} onPage={setPage} />
         </div>
-      </div>
-    </div>
+      </RevealItem>
+    </PageReveal>
   );
 }

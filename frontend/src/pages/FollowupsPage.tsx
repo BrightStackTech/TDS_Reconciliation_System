@@ -3,6 +3,7 @@ import type { Company, Followup, Tone } from '@/types';
 import { COLORS, TODAY } from '@/lib/constants';
 import { daysBetween, fmtDate, fmtINR, priorityOf } from '@/lib/format';
 import { PriorityBadge, StatusBadge } from '@/components/ui';
+import { PageReveal, RevealItem } from '@/components/Motion';
 
 interface FollowupItem {
   company: Company;
@@ -125,10 +126,16 @@ export function FollowupsPage({
   }, [companies]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <Column title="Due Today" items={buckets.due} tone={COLORS.pending} onOpen={onOpen} onQuickFollowup={onQuickFollowup} />
-      <Column title="Overdue" items={buckets.overdue} tone={COLORS.less} onOpen={onOpen} onQuickFollowup={onQuickFollowup} />
-      <Column title="Upcoming" items={buckets.upcoming} tone={COLORS.match} onOpen={onOpen} onQuickFollowup={onQuickFollowup} />
-    </div>
+    <PageReveal className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <RevealItem>
+        <Column title="Due Today" items={buckets.due} tone={COLORS.pending} onOpen={onOpen} onQuickFollowup={onQuickFollowup} />
+      </RevealItem>
+      <RevealItem>
+        <Column title="Overdue" items={buckets.overdue} tone={COLORS.less} onOpen={onOpen} onQuickFollowup={onQuickFollowup} />
+      </RevealItem>
+      <RevealItem>
+        <Column title="Upcoming" items={buckets.upcoming} tone={COLORS.match} onOpen={onOpen} onQuickFollowup={onQuickFollowup} />
+      </RevealItem>
+    </PageReveal>
   );
 }

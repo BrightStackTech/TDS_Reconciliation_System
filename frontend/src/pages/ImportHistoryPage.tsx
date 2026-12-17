@@ -1,10 +1,11 @@
 import type { ImportHistoryEntry } from '@/types';
 import { fmtDateTime } from '@/lib/format';
 import { StatusBadge, Td, Th } from '@/components/ui';
+import { FadeUp } from '@/components/Motion';
 
 export function ImportHistoryPage({ importHistory }: { importHistory: ImportHistoryEntry[] }) {
   return (
-    <div className="bg-surface rounded-xl border border-line overflow-hidden">
+    <FadeUp className="bg-surface rounded-xl border border-line overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
@@ -35,6 +36,6 @@ export function ImportHistoryPage({ importHistory }: { importHistory: ImportHist
           </tbody>
         </table>
       </div>
-    </div>
+    </FadeUp>
   );
 }

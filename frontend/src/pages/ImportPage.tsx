@@ -5,6 +5,7 @@ import type { DatasetCounts } from '@/data/dataset';
 import { alpha, COLORS } from '@/lib/constants';
 import { cn, fmtDate } from '@/lib/format';
 import { StatusBadge, Td, Th } from '@/components/ui';
+import { PageReveal, RevealItem } from '@/components/Motion';
 
 export function ImportPage({
   loaded,
@@ -47,8 +48,8 @@ export function ImportPage({
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="bg-surface rounded-xl border border-line p-4 sm:p-5">
+    <PageReveal className="space-y-5">
+      <RevealItem className="bg-surface rounded-xl border border-line p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-1">
           <div className="text-sm font-semibold font-display text-fg">Primary Datasets</div>
           <button
@@ -127,9 +128,9 @@ export function ImportPage({
             );
           })}
         </div>
-      </div>
+      </RevealItem>
 
-      <div className="bg-surface rounded-xl border border-line p-4 sm:p-5">
+      <RevealItem className="bg-surface rounded-xl border border-line p-4 sm:p-5">
         <div className="text-sm font-semibold mb-1 font-display text-fg">Add More Records (CSV)</div>
         <div className="text-xs mb-4 text-fg-2">
           Upload an additional Tally/26AS extract. Records that cannot be matched to a known TAN are sent to Data Cleaning &amp; Matching for review.
@@ -146,10 +147,11 @@ export function ImportPage({
           </label>
           <span className="text-xs text-fg-3">Expected columns: Company Name, TAN, FY, TDS Amount</span>
         </div>
-      </div>
+      </RevealItem>
 
       {importResult && (
-        <div className="bg-surface rounded-xl border p-4 sm:p-5" style={{ borderColor: COLORS.match.border }}>
+        <RevealItem>
+          <div className="bg-surface rounded-xl border p-4 sm:p-5" style={{ borderColor: COLORS.match.border }}>
           <div className="flex items-center gap-2 mb-3">
             <CircleCheck size={18} style={{ color: COLORS.match.text }} />
             <span className="text-sm font-semibold font-display text-fg">Import Completed</span>
@@ -187,10 +189,11 @@ export function ImportPage({
               Review flagged records on Data Cleaning &amp; Matching →
             </button>
           )}
-        </div>
+          </div>
+        </RevealItem>
       )}
 
-      <div className="bg-surface rounded-xl border border-line p-4 sm:p-5">
+      <RevealItem className="bg-surface rounded-xl border border-line p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-3">
           <span className="text-sm font-semibold font-display text-fg">Recent Imports</span>
           <button
@@ -227,7 +230,7 @@ export function ImportPage({
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
+      </RevealItem>
+    </PageReveal>
   );
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Building2,
@@ -22,22 +23,26 @@ import { cn, fmtINR } from '@/lib/format';
 import { useTheme } from '@/lib/theme';
 import { BRAND_NAME, BRAND_TAGLINE, BrandLogo } from '@/components/BrandLogo';
 import { Footer } from '@/components/Footer';
+import { FadeUp, TypewriterText } from '@/components/Motion';
 
 const SLIDES = [
   {
-    src: '/og-image.jpg',
+    darkSrc: '/og-image.jpg',
+    lightSrc: '/hero-overview-light.jpg',
     tag: '3-Source Overview',
     title: 'Unified Tally, Form 26AS & Saarthi 360 Engine',
     caption: 'Live KPI totals, source coverage breakdown, and reconciliation health at a glance.',
   },
   {
-    src: '/slide-reconcile.jpg',
+    darkSrc: '/slide-reconcile.jpg',
+    lightSrc: '/slide-reconcile-light.jpg',
     tag: 'Identity Matching',
     title: 'TAN-First Matching & Conflict Protection',
     caption: 'Fuzzy name matches never overwrite a conflicting TAN—anomalies are queued for review.',
   },
   {
-    src: '/slide-analytics.jpg',
+    darkSrc: '/slide-analytics.jpg',
+    lightSrc: '/slide-analytics-light.jpg',
     tag: 'Compliance & Reporting',
     title: 'Follow-ups, Aging & One-Click CSV Exports',
     caption: 'Track client outreach, resolve discrepancies with audit trails, and export 8 report types.',
@@ -47,7 +52,8 @@ const SLIDES = [
 const FEATURES = [
   {
     icon: GitMerge,
-    image: '/cap-matching.jpg',
+    darkImage: '/cap-matching.jpg',
+    lightImage: '/cap-matching-light.jpg',
     title: 'TAN-First Identity Matching',
     desc: 'Matches across Tally, Form 26AS, and Saarthi 360 by exact TAN, standardized name, and fuzzy similarity—never silently overriding a conflicting TAN.',
     accent: COLORS.tally,
@@ -55,7 +61,8 @@ const FEATURES = [
   },
   {
     icon: ShieldCheck,
-    image: '/cap-coverage.jpg',
+    darkImage: '/cap-coverage.jpg',
+    lightImage: '/cap-coverage-light.jpg',
     title: '3-Source Coverage Clarity',
     desc: 'See which company-years appear across all 3 sources, pairs (2 of 3), or a single source, with one-click per-source amount popovers.',
     accent: COLORS.match.text,
@@ -63,7 +70,8 @@ const FEATURES = [
   },
   {
     icon: PhoneCall,
-    image: '/cap-followups.jpg',
+    darkImage: '/cap-followups.jpg',
+    lightImage: '/cap-followups-light.jpg',
     title: 'Structured Client Follow-ups',
     desc: 'Log outreach by email, phone, or WhatsApp, save alternate accounts contacts without overwriting master data, and track overdue items.',
     accent: COLORS.gold,
@@ -71,7 +79,8 @@ const FEATURES = [
   },
   {
     icon: FileBarChart,
-    image: '/cap-reports.jpg',
+    darkImage: '/cap-reports.jpg',
+    lightImage: '/cap-reports-light.jpg',
     title: 'Audit-Ready Reports & CSV Exports',
     desc: 'Export reconciliation summaries, short/less discrepancies, aging buckets, coverage matrices, and resolution trails in one click.',
     accent: COLORS.saarthi,
@@ -106,49 +115,12 @@ const SOURCES = [
   },
 ];
 
-/** Reveals children with a smooth fade-up when scrolled into view. */
-function Reveal({
-  children,
-  delay = 0,
-  className = '',
-}: {
-  children: ReactNode;
-  delay?: number;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.12 },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={cn(
-        'transition-all duration-500 ease-out',
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
+const HERO_SEGMENTS = [
+  { text: 'Reconcile ', delay: 0.08 },
+  { text: 'Tally, ', delay: 0.28 },
+  { text: 'Form 26AS ', delay: 0.5 },
+  { text: '& Saarthi 360 ', delay: 0.72 },
+] as const;
 
 export function LandingPage({
   onEnter,
@@ -156,17 +128,16 @@ export function LandingPage({
   onEnter: (page?: PageKey) => void;
 }) {
   const { resolved, toggleTheme } = useTheme();
+  const isDark = resolved === 'dark';
   const { totals, counts, fys } = RAW.meta;
   const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
     const timer = window.setInterval(() => {
       setIdx((i) => (i + 1) % SLIDES.length);
-    }, 5000);
+    }, 4000);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [idx]);
 
   const prev = () => setIdx((i) => (i - 1 + SLIDES.length) % SLIDES.length);
   const next = () => setIdx((i) => (i + 1) % SLIDES.length);
@@ -228,16 +199,17 @@ export function LandingPage({
       <main className="flex-1">
         {/* Full-Bleed Edge-to-Edge Hero Carousel */}
         <section
-          className="relative w-full min-h-[540px] sm:min-h-[600px] lg:min-h-[calc(100vh-3.5rem)] overflow-hidden bg-[#0B0F19] flex flex-col justify-between group border-b border-line"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
+          className={cn(
+            'relative w-full min-h-[540px] sm:min-h-[600px] lg:min-h-[calc(100vh-3.5rem)] overflow-hidden flex flex-col justify-between group border-b border-line',
+            isDark ? 'bg-[#0B0F19]' : 'bg-[#F4F5F8]',
+          )}
         >
           {/* Full-bleed background images */}
           <div className="absolute inset-0">
             {SLIDES.map((s, i) => (
               <img
-                key={s.src}
-                src={s.src}
+                key={s.tag}
+                src={isDark ? s.darkSrc : s.lightSrc}
                 alt={s.title}
                 className={cn(
                   'absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-out',
@@ -245,9 +217,18 @@ export function LandingPage({
                 )}
               />
             ))}
-            {/* Directional scrims for crisp readability while keeping imagery vivid */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F19]/92 via-[#0B0F19]/68 to-[#0B0F19]/25" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F19]/90 via-transparent to-[#0B0F19]/30" />
+            {/* Theme-matched directional scrims for crisp readability */}
+            {isDark ? (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F19]/92 via-[#0B0F19]/68 to-[#0B0F19]/25" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F19]/90 via-transparent to-[#0B0F19]/30" />
+              </>
+            ) : (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-r from-[#F8FAFC]/95 via-[#F8FAFC]/76 to-[#F8FAFC]/15" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#F8FAFC]/92 via-transparent to-[#F8FAFC]/30" />
+              </>
+            )}
           </div>
 
           {/* Prev / Next full-bleed carousel controls */}
@@ -255,7 +236,12 @@ export function LandingPage({
             type="button"
             onClick={prev}
             aria-label="Previous slide"
-            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0B0F19]/60 backdrop-blur-md text-white border border-white/15 flex items-center justify-center opacity-75 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#0B0F19]/90 transition"
+            className={cn(
+              'absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full backdrop-blur-md border flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition',
+              isDark
+                ? 'bg-[#0B0F19]/60 text-white border-white/15 hover:bg-[#0B0F19]/90'
+                : 'bg-white/80 text-fg border-line hover:bg-white shadow-sm',
+            )}
           >
             <ChevronLeft size={18} />
           </button>
@@ -263,7 +249,12 @@ export function LandingPage({
             type="button"
             onClick={next}
             aria-label="Next slide"
-            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0B0F19]/60 backdrop-blur-md text-white border border-white/15 flex items-center justify-center opacity-75 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#0B0F19]/90 transition"
+            className={cn(
+              'absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full backdrop-blur-md border flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition',
+              isDark
+                ? 'bg-[#0B0F19]/60 text-white border-white/15 hover:bg-[#0B0F19]/90'
+                : 'bg-white/80 text-fg border-line hover:bg-white shadow-sm',
+            )}
           >
             <ChevronRight size={18} />
           </button>
@@ -272,71 +263,131 @@ export function LandingPage({
           <div className="relative z-10 flex-1 flex items-center">
             <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-10 sm:py-12">
               <div className="max-w-xl space-y-4 sm:space-y-5">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/15 bg-[#0B0F19]/60 backdrop-blur-md text-2xs font-semibold text-slate-200">
-                  <span className="relative flex h-2 w-2">
-                    <span
-                      className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full"
-                      style={{ backgroundColor: '#47CD89' }}
-                    />
-                    <span
-                      className="relative inline-flex rounded-full h-2 w-2"
-                      style={{ backgroundColor: '#47CD89' }}
-                    />
-                  </span>
-                  Live · {fys[0]} – {fys[fys.length - 1]}
-                </div>
+                <FadeUp delay={0} y={16}>
+                  <div
+                    className={cn(
+                      'inline-flex items-center gap-2 px-3 py-1 rounded-full border backdrop-blur-md text-2xs font-semibold',
+                      isDark
+                        ? 'border-white/15 bg-[#0B0F19]/60 text-slate-200'
+                        : 'border-line bg-white/85 text-fg-2 shadow-xs',
+                    )}
+                  >
+                    <span className="relative flex h-2 w-2">
+                      <span
+                        className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full"
+                        style={{ backgroundColor: COLORS.match.text }}
+                      />
+                      <span
+                        className="relative inline-flex rounded-full h-2 w-2"
+                        style={{ backgroundColor: COLORS.match.text }}
+                      />
+                    </span>
+                    Live · {fys[0]} – {fys[fys.length - 1]}
+                  </div>
+                </FadeUp>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-display tracking-tight text-white leading-[1.12] drop-shadow-sm">
-                  Reconcile Tally, Form 26AS &amp; Saarthi 360{' '}
-                  <span className="text-[#E0B25A]">in seconds.</span>
+                <h1
+                  className={cn(
+                    'text-3xl sm:text-4xl lg:text-5xl font-extrabold font-display tracking-tight leading-[1.14]',
+                    isDark ? 'text-white drop-shadow-sm' : 'text-fg',
+                  )}
+                >
+                  {HERO_SEGMENTS.map((seg) => (
+                    <motion.span
+                      key={seg.text}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.42, delay: seg.delay, ease: [0.22, 1, 0.36, 1] }}
+                      className="inline-block whitespace-pre"
+                    >
+                      {seg.text}
+                    </motion.span>
+                  ))}
+                  <TypewriterText
+                    text="in seconds."
+                    startDelay={1150}
+                    speed={65}
+                    className="text-gold inline-block"
+                    cursorClassName="bg-gold"
+                  />
                 </h1>
 
-                <p className="text-sm sm:text-base text-slate-200/90 leading-relaxed">
-                  {BRAND_NAME} unifies your books, department tax credits, and master directory into
-                  one auditable workspace—flagging TAN mismatches, short deductions, and missing
-                  credits automatically.
-                </p>
+                <FadeUp delay={0.35} y={18}>
+                  <p
+                    className={cn(
+                      'text-sm sm:text-base leading-relaxed',
+                      isDark ? 'text-slate-200/90' : 'text-fg-2',
+                    )}
+                  >
+                    {BRAND_NAME} unifies your books, department tax credits, and master directory into
+                    one auditable workspace—flagging TAN mismatches, short deductions, and missing
+                    credits automatically.
+                  </p>
+                </FadeUp>
 
                 {/* Glassmorphic Live KPI Strip */}
-                <div className="grid grid-cols-3 gap-2.5 pt-1">
-                  <div className="rounded-xl border border-white/15 bg-[#0B0F19]/60 backdrop-blur-md p-3">
-                    <div className="text-3xs uppercase font-semibold text-slate-300">Tally TDS</div>
-                    <div className="text-sm sm:text-base font-bold font-display tabular-nums text-white mt-0.5 truncate">
-                      {fmtINR(totals.tally)}
-                    </div>
+                <FadeUp delay={0.48} y={20}>
+                  <div className="grid grid-cols-3 gap-2.5 pt-1">
+                    {[
+                      { label: 'Tally TDS', val: fmtINR(totals.tally) },
+                      { label: 'Form 26AS', val: fmtINR(totals.as26) },
+                      { label: 'Entities', val: counts.entities.toLocaleString('en-IN') },
+                    ].map((kpi) => (
+                      <div
+                        key={kpi.label}
+                        className={cn(
+                          'rounded-xl border backdrop-blur-md p-3',
+                          isDark
+                            ? 'border-white/15 bg-[#0B0F19]/60'
+                            : 'border-line bg-white/85 shadow-xs',
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            'text-3xs uppercase font-semibold',
+                            isDark ? 'text-slate-300' : 'text-fg-3',
+                          )}
+                        >
+                          {kpi.label}
+                        </div>
+                        <div
+                          className={cn(
+                            'text-sm sm:text-base font-bold font-display tabular-nums mt-0.5 truncate',
+                            isDark ? 'text-white' : 'text-fg',
+                          )}
+                        >
+                          {kpi.val}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="rounded-xl border border-white/15 bg-[#0B0F19]/60 backdrop-blur-md p-3">
-                    <div className="text-3xs uppercase font-semibold text-slate-300">Form 26AS</div>
-                    <div className="text-sm sm:text-base font-bold font-display tabular-nums text-white mt-0.5 truncate">
-                      {fmtINR(totals.as26)}
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-white/15 bg-[#0B0F19]/60 backdrop-blur-md p-3">
-                    <div className="text-3xs uppercase font-semibold text-slate-300">Entities</div>
-                    <div className="text-sm sm:text-base font-bold font-display tabular-nums text-white mt-0.5">
-                      {counts.entities.toLocaleString('en-IN')}
-                    </div>
-                  </div>
-                </div>
+                </FadeUp>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => onEnter('dashboard')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gold-solid text-white hover:opacity-90 transition shadow-lg"
-                  >
-                    <Sparkles size={15} />
-                    Launch Dashboard
-                    <ArrowRight size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onEnter('reconciliation')}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold border border-white/20 bg-white/10 backdrop-blur-md text-white hover:bg-white/20 transition"
-                  >
-                    Reconciliation Table
-                  </button>
-                </div>
+                <FadeUp delay={0.6} y={20}>
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onEnter('dashboard')}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gold-solid text-white hover:opacity-90 transition shadow-lg"
+                    >
+                      <Sparkles size={15} />
+                      Launch Dashboard
+                      <ArrowRight size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onEnter('reconciliation')}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold border backdrop-blur-md transition',
+                        isDark
+                          ? 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                          : 'border-line bg-white/85 text-fg hover:bg-white shadow-xs',
+                      )}
+                    >
+                      Reconciliation Table
+                    </button>
+                  </div>
+                </FadeUp>
               </div>
             </div>
           </div>
@@ -344,30 +395,53 @@ export function LandingPage({
           {/* Bottom bar: active slide caption, dots, and scroll for info */}
           <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pb-5 pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="hidden sm:flex items-center gap-2.5 min-w-0">
-              <span className="text-3xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#E0B25A]/20 text-[#F2C86B] border border-[#F2C86B]/30 shrink-0">
+              <span
+                className={cn(
+                  'text-3xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0',
+                  isDark
+                    ? 'bg-[#E0B25A]/20 text-[#F2C86B] border-[#F2C86B]/30'
+                    : 'bg-gold-soft/70 text-gold border-gold/30',
+                )}
+              >
                 {activeSlide.tag}
               </span>
-              <span className="text-xs text-slate-200 truncate">{activeSlide.title}</span>
+              <span
+                className={cn(
+                  'text-xs truncate',
+                  isDark ? 'text-slate-200' : 'text-fg-2 font-medium',
+                )}
+              >
+                {activeSlide.title}
+              </span>
             </div>
 
             <a
               href="#sources"
-              className="inline-flex flex-col items-center gap-0.5 text-2xs font-semibold uppercase tracking-wider text-slate-300 hover:text-[#F2C86B] transition"
+              className={cn(
+                'inline-flex flex-col items-center gap-0.5 text-2xs font-semibold uppercase tracking-wider transition',
+                isDark
+                  ? 'text-slate-300 hover:text-[#F2C86B]'
+                  : 'text-fg-2 hover:text-gold',
+              )}
             >
               <span>Scroll for info</span>
-              <ChevronDown size={16} className="animate-scroll-nudge text-[#E0B25A]" />
+              <ChevronDown size={16} className="animate-scroll-nudge text-gold" />
             </a>
 
             <div className="flex items-center gap-2 shrink-0">
               {SLIDES.map((s, i) => (
                 <button
-                  key={s.src}
+                  key={s.tag}
                   type="button"
                   onClick={() => setIdx(i)}
                   aria-label={`Show slide ${i + 1}: ${s.tag}`}
                   className={cn(
                     'h-1.5 rounded-full transition-all',
-                    i === idx ? 'w-7 bg-[#E0B25A]' : 'w-2 bg-white/35 hover:bg-white/65',
+                    i === idx
+                      ? 'w-7 bg-gold'
+                      : isDark
+                        ? 'w-2 bg-white/35 hover:bg-white/65'
+                        : 'w-2 bg-fg/25 hover:bg-fg/50',
                   )}
                 />
               ))}
@@ -377,14 +451,19 @@ export function LandingPage({
 
         {/* 3-Source Engine Section */}
         <section id="sources" className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-          <Reveal>
+          <FadeUp inView>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
               <div>
                 <div className="text-2xs font-semibold uppercase tracking-wider text-gold">
                   The 3-Source Engine
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold font-display text-fg">
-                  Three independent sources. One reconciled truth.
+                <h2 className="text-xl sm:text-2xl font-bold font-display text-fg min-h-[1.75rem]">
+                  <TypewriterText
+                    text="Three independent sources. One reconciled truth."
+                    triggerOnView
+                    speed={36}
+                    hideCursorWhenDone
+                  />
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-fg-2 max-w-md">
@@ -392,13 +471,13 @@ export function LandingPage({
                 records before you reach out to a client.
               </p>
             </div>
-          </Reveal>
+          </FadeUp>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {SOURCES.map((s, i) => {
               const Icon = s.icon;
               return (
-                <Reveal key={s.name} delay={i * 90}>
+                <FadeUp key={s.name} inView delay={i * 0.1}>
                   <div className="h-full rounded-xl border border-line bg-surface p-4 flex flex-col gap-2.5 hover:border-gold/50 hover:shadow-md transition group">
                     <div className="flex items-center justify-between">
                       <div
@@ -422,7 +501,7 @@ export function LandingPage({
                     </div>
                     <p className="text-xs text-fg-2 leading-relaxed">{s.desc}</p>
                   </div>
-                </Reveal>
+                </FadeUp>
               );
             })}
           </div>
@@ -431,36 +510,51 @@ export function LandingPage({
         {/* Capabilities Grid */}
         <section id="features" className="border-t border-line bg-surface">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-            <Reveal>
+            <FadeUp inView>
               <div className="mb-5">
                 <div className="text-2xs font-semibold uppercase tracking-wider text-gold">
                   Capabilities
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold font-display text-fg">
-                  Built for accounts teams from import to sign-off
+                <h2 className="text-xl sm:text-2xl font-bold font-display text-fg min-h-[1.75rem]">
+                  <TypewriterText
+                    text="Built for accounts teams from import to sign-off"
+                    triggerOnView
+                    speed={36}
+                    hideCursorWhenDone
+                  />
                 </h2>
               </div>
-            </Reveal>
+            </FadeUp>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
               {FEATURES.map((f, i) => {
                 const Icon = f.icon;
                 return (
-                  <Reveal key={f.title} delay={i * 75}>
+                  <FadeUp key={f.title} inView delay={i * 0.08}>
                     <button
                       type="button"
                       onClick={() => onEnter(f.target)}
                       className="w-full h-full text-left rounded-2xl border border-line bg-app/50 overflow-hidden flex flex-col hover:border-gold/50 hover:shadow-lg transition group"
                     >
-                      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B0F19] border-b border-line">
+                      <div
+                        className={cn(
+                          'relative aspect-[16/9] w-full overflow-hidden border-b border-line',
+                          isDark ? 'bg-[#0B0F19]' : 'bg-surface-2',
+                        )}
+                      >
                         <img
-                          src={f.image}
+                          src={isDark ? f.darkImage : f.lightImage}
                           alt={f.title}
                           loading="lazy"
                           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                         />
                         <div
-                          className="absolute top-3 left-3 w-8 h-8 rounded-lg flex items-center justify-center backdrop-blur-md border border-white/15 bg-[#0B0F19]/75 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110"
+                          className={cn(
+                            'absolute top-3 left-3 w-8 h-8 rounded-lg flex items-center justify-center backdrop-blur-md border transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110',
+                            isDark
+                              ? 'border-white/15 bg-[#0B0F19]/75'
+                              : 'border-line bg-white/90 shadow-xs',
+                          )}
                         >
                           <Icon size={16} style={{ color: f.accent }} />
                         </div>
@@ -478,7 +572,7 @@ export function LandingPage({
                         <p className="text-xs text-fg-2 leading-relaxed">{f.desc}</p>
                       </div>
                     </button>
-                  </Reveal>
+                  </FadeUp>
                 );
               })}
             </div>
@@ -487,15 +581,20 @@ export function LandingPage({
 
         {/* Compact CTA Banner */}
         <section id="workflow" className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-          <Reveal>
+          <FadeUp inView>
             <div className="rounded-xl border border-line bg-surface p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs text-fg-2">
                   <CheckCircle2 size={14} style={{ color: COLORS.match.text }} />
                   <span>{counts.rows.toLocaleString('en-IN')} company-year records ready to inspect</span>
                 </div>
-                <h2 className="text-lg sm:text-xl font-bold font-display text-fg">
-                  Start reconciling in {BRAND_NAME}
+                <h2 className="text-lg sm:text-xl font-bold font-display text-fg min-h-[1.75rem]">
+                  <TypewriterText
+                    text={`Start reconciling in ${BRAND_NAME}`}
+                    triggerOnView
+                    speed={40}
+                    hideCursorWhenDone
+                  />
                 </h2>
               </div>
               <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -516,7 +615,7 @@ export function LandingPage({
                 </button>
               </div>
             </div>
-          </Reveal>
+          </FadeUp>
         </section>
       </main>
 

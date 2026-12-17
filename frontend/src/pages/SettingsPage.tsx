@@ -5,6 +5,7 @@ import { COLORS } from '@/lib/constants';
 import { cn } from '@/lib/format';
 import { useTheme, type ThemePreference } from '@/lib/theme';
 import { FieldLabel, inputCls } from '@/components/ui';
+import { PageReveal, RevealItem } from '@/components/Motion';
 
 const THEME_OPTIONS: { key: ThemePreference; label: string; icon: typeof Sun }[] = [
   { key: 'light', label: 'Light', icon: Sun },
@@ -24,8 +25,8 @@ export function SettingsPage({
   const { preference, setTheme } = useTheme();
 
   return (
-    <div className="space-y-4 max-w-2xl">
-      <div className="bg-surface rounded-xl border border-line p-4 sm:p-5">
+    <PageReveal className="space-y-4 max-w-2xl">
+      <RevealItem className="bg-surface rounded-xl border border-line p-4 sm:p-5">
         <div className="text-sm font-semibold mb-1 font-display text-fg">Appearance</div>
         <div className="text-xs mb-4 text-fg-2">
           Choose between light mode, dark mode, or follow your operating system preference.
@@ -50,9 +51,9 @@ export function SettingsPage({
             );
           })}
         </div>
-      </div>
+      </RevealItem>
 
-      <div className="bg-surface rounded-xl border border-line p-4 sm:p-5">
+      <RevealItem className="bg-surface rounded-xl border border-line p-4 sm:p-5">
         <div className="text-sm font-semibold mb-1 font-display text-fg">Reconciliation Tolerance</div>
         <div className="text-xs mb-4 text-fg-2">
           Differences at or below this amount are treated as a Match. Changing it recalculates every status across the app.
@@ -94,9 +95,9 @@ export function SettingsPage({
             })}
           </div>
         </div>
-      </div>
+      </RevealItem>
 
-      <div className="bg-surface rounded-xl border border-line p-4 sm:p-5">
+      <RevealItem className="bg-surface rounded-xl border border-line p-4 sm:p-5">
         <div className="text-sm font-semibold mb-1 font-display text-fg">Matching</div>
         <div className="text-xs mb-3 text-fg-2">Identity matching priority used across all sources.</div>
         <ol className="text-sm space-y-1.5 text-fg">
@@ -125,7 +126,7 @@ export function SettingsPage({
         >
           <AlertTriangle size={13} className="inline mr-1" /> A fuzzy name match never overrides a conflicting TAN — such cases are always flagged for manual review.
         </div>
-      </div>
-    </div>
+      </RevealItem>
+    </PageReveal>
   );
 }

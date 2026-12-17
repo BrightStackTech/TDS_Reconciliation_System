@@ -4,6 +4,7 @@ import type { Company } from '@/types';
 import { filterByFY, isOpenDiscrepancy } from '@/lib/engine';
 import { cn, fmtINR, priorityOf } from '@/lib/format';
 import { DiffCell, Pagination, PriorityBadge, StatusBadge, Td, Th } from '@/components/ui';
+import { PageReveal, RevealItem } from '@/components/Motion';
 
 export function ShortLessPage({
   companies,
@@ -36,8 +37,8 @@ export function ShortLessPage({
   const pageRows = rows.slice((page - 1) * PAGE, page * PAGE);
 
   return (
-    <div className="space-y-4">
-      <div className="bg-surface rounded-xl border border-line p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <PageReveal className="space-y-4">
+      <RevealItem className="bg-surface rounded-xl border border-line p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="text-sm font-semibold font-display text-fg">
             TDS Short / Less — Requires Investigation
@@ -54,9 +55,9 @@ export function ShortLessPage({
           <ArrowUp size={13} className={cn('transition-transform', !sortDesc && 'rotate-180')} />
           {sortDesc ? 'Highest first' : 'Lowest first'}
         </button>
-      </div>
+      </RevealItem>
 
-      <div className="bg-surface rounded-xl border border-line overflow-hidden">
+      <RevealItem className="bg-surface rounded-xl border border-line overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -134,7 +135,7 @@ export function ShortLessPage({
         <div className="flex items-center justify-end px-4 py-3 border-t border-line">
           <Pagination page={page} pageCount={pageCount} total={rows.length} onPage={setPage} />
         </div>
-      </div>
-    </div>
+      </RevealItem>
+    </PageReveal>
   );
 }

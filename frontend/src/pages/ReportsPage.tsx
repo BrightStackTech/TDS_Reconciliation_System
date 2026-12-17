@@ -4,6 +4,7 @@ import type { Company } from '@/types';
 import { COV_LABEL, filterByFY, isOpenDiscrepancy } from '@/lib/engine';
 import { agingBucket, cn, exportCSV, fmtDate, fmtINR, priorityOf } from '@/lib/format';
 import { Pagination, Select, Td, Th } from '@/components/ui';
+import { PageReveal, RevealItem } from '@/components/Motion';
 
 type ReportKey =
   | 'summary'
@@ -172,8 +173,8 @@ export function ReportsPage({
   const pageRows = rows.slice((page - 1) * PAGE, page * PAGE);
 
   return (
-    <div className="space-y-4">
-      <div className="bg-surface rounded-xl border border-line p-4 flex flex-wrap items-center gap-3">
+    <PageReveal className="space-y-4">
+      <RevealItem className="bg-surface rounded-xl border border-line p-4 flex flex-wrap items-center gap-3">
         <Select
           ariaLabel="Report Type"
           value={reportType}
@@ -195,9 +196,9 @@ export function ReportsPage({
         >
           <Download size={14} /> Export CSV
         </button>
-      </div>
+      </RevealItem>
 
-      <div className="bg-surface rounded-xl border border-line overflow-hidden">
+      <RevealItem className="bg-surface rounded-xl border border-line overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -228,7 +229,7 @@ export function ReportsPage({
         <div className="flex items-center justify-end px-4 py-3 border-t border-line">
           <Pagination page={page} pageCount={pageCount} total={rows.length} onPage={setPage} />
         </div>
-      </div>
-    </div>
+      </RevealItem>
+    </PageReveal>
   );
 }
